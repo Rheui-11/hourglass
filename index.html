@@ -264,9 +264,9 @@
         -webkit-user-select: none;
       }
       svg.hourglass {
-        height: min(59.4dvh, 166.5vw);
+        height: min(46.2dvh, 129.5vw);
         max-width: 100vw;
-        margin-top: 4.8dvh;
+        margin-top: 11.4dvh;
         display: block;
         /* 回転中は砂時計がSVGの表示枠の外へはみ出すので、枠で切らない。
            縮小はせず、斜めになった端が画面端で少し見切れることを許す */
@@ -1102,7 +1102,7 @@
             <button class="reset-btn" id="btnDataReset" type="button">初期化する</button>
             <div class="reset-status" id="resetStatus" role="status" hidden>初期状態に戻しました</div>
           </section>
-          <div class="pwa-version">砂時計タイマー PWA v2</div>
+          <div class="pwa-version">砂時計タイマー PWA v3</div>
         </div>
       </div>
     </div>
@@ -2427,8 +2427,10 @@
            ほぼ直立して置かれる直前（通常の反転900msでは終了の約150ms
            前）に鳴らし始め、聞こえる頃に置かれた瞬間と合うようにする。 */
         var KNOCK_AT_T = 5 / 6;
-        /* colorTo を渡すと反転しながら砂の色も移り変わり、砂が
-           落ち始める頃（反転の終わり）に次の色になっている。
+        /* colorTo を渡すと、反転が終わって置き直す瞬間（finishFlip）に
+           砂の色を次の色へ一気に切り替える。回転中は色を変えない
+           （色更新と質感画像の差し替えが回転描画と重なると、90度
+           付近で一瞬止まって見えるため、処理を順番化している）。
            knock を渡した時だけ、置かれる直前（KNOCK_AT_T）に
            「コトッ」を鳴らす（自動反転・リセットの反転では鳴らさない）。 */
         function startFlip(pTarget, after, colorTo, knock) {
@@ -2468,9 +2470,10 @@
         }
         function stepFlip(now) {
           /* 進行は壁時計で直接計算せず、前フレームからの経過を
-             50msで頭打ちにして積算する。砂色の差し替え等で一瞬
-             処理が重くなっても、後半の回転が飛ばずに必ず描かれる
-             （反転がわずかに長くなるだけ）。 */
+             50msで頭打ちにして積算する。処理が一瞬重くなっても、
+             後半の回転が飛ばずに必ず描かれる（反転がわずかに
+             長くなるだけ）。砂の色は回転中は変えず、置き直しの
+             瞬間（finishFlip）に一括で切り替える。 */
           var dt = now - flipLastNow;
           flipLastNow = now;
           if (dt < 0) dt = 0;
@@ -2482,10 +2485,6 @@
           flipper.setAttribute('transform',
             'translate(512 512) rotate(' + deg.toFixed(2) + ') translate(-512 -512)');
           p = flipPStart + (flipPLocalEnd - flipPStart) * e;
-          if (flipColorTarget !== flipColorStart) {
-            sandBlue = flipColorStart + (flipColorTarget - flipColorStart) * e;
-            applySandColor(sandBlue);
-          }
           if (flipKnock && t >= KNOCK_AT_T) {
             flipKnock = false;   // finishFlip で二重に鳴らさない
             playKnock();         // 置かれる直前。音の遅れ分だけ早めに
