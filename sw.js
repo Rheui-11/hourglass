@@ -1,11 +1,11 @@
-/* 砂時計タイマー PWA Service Worker (v1)
+/* 砂時計タイマー PWA Service Worker (v2)
    本体・音・画像は index.html にインライン済みなので、
    この一覧をキャッシュすればオフラインで起動できる。
-   更新時は CACHE_VERSION を必ず上げること (例: 'hourglass-v2')。
+   更新時は CACHE_VERSION を必ず上げること (例: 'hourglass-v3')。
    上げないとインストール済みの端末が古いキャッシュを出し続ける。
-   設定タブ下部の版数表示 (index.html 内の「砂時計タイマー PWA v1」)
+   設定タブ下部の版数表示 (index.html 内の「砂時計タイマー PWA v2」)
    も合わせて上げること。 */
-const CACHE_VERSION = 'hourglass-v1';
+const CACHE_VERSION = 'hourglass-v2';
 const APP_CACHE = 'hourglass-app-' + CACHE_VERSION;
 
 const APP_ASSETS = [
